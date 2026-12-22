@@ -16,6 +16,8 @@ from app import llm, main, store
 def _isolated_api_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(C, "DATA_DIR", str(tmp_path))
     monkeypatch.setattr(C, "FAKE_MODELS", True)
+    monkeypatch.setattr(C, "MIN_SIM", 0.45)
+    monkeypatch.setattr(C, "IMG_MIN_SIM", 0.50)
     monkeypatch.setattr(main, "IMG_VECS", None)
     store.clear_cache()
     yield
