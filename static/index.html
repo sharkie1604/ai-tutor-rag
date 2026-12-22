@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Tutor — Chapter RAG</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --border: #dce3ec;
+      --text: #1b2430;
+      --muted: #607085;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --user-bg: #2563eb;
+      --user-text: #ffffff;
+      --tutor-bg: #f0f4f9;
+      --err: #c62828;
+      --ok: #1b6e3a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    header h1 {
+      margin: 0 0 4px;
+      font-size: 1.4rem;
+    }
+
+    header p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .upload-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding: 12px;
+      background: #f9fbfd;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .upload-bar input[type="file"] {
+      flex: 1 1 240px;
+      font-size: 0.9rem;
+    }
+
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 7px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .status {
+      margin: 10px 0 14px;
+      min-height: 1.3em;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--err); }
+
+    #log {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 300px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fcfdff;
+    }
+
+    .msg {
+      max-width: 86%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      word-wrap: break-word;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--user-bg);
+      color: var(--user-text);
+      border-bottom-right-radius: 3px;
+    }
+
+    .msg.tutor {
+      align-self: flex-start;
+      background: var(--tutor-bg);
+      color: var(--text);
+      border-bottom-left-radius: 3px;
+    }
+
+    .msg .thinking {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .msg .err {
+      color: var(--err);
+      font-weight: 500;
+    }
+
+    figure.diagram {
+      margin: 10px 0 6px;
+      padding: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    figure.diagram img {
+      max-width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+
+    figure.diagram figcaption {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .sources {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid #dde4ee;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .chat-bar {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    #q {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.95rem;
+    }
+
+    #q:disabled {
+      background: #f1f4f8;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>AI Tutor</h1>
+      <p>Upload a chapter PDF and ask questions grounded strictly in the textbook.</p>
+    </header>
+
+    <section class="upload-bar">
+      <input type="file" id="f" accept=".pdf">
+      <button id="up" type="button">Upload PDF</button>
+    </section>
+
+    <div id="st" class="status">Upload a PDF chapter to start chatting.</div>
+
+    <section id="log" aria-live="polite"></section>
+
+    <section class="chat-bar">
+      <input id="q" type="text" placeholder="Ask a question about the chapter..." disabled>
+      <button id="go" type="button" disabled>Ask</button>
+    </section>
+  </main>
+
+  <script>
+    const fileInput = document.getElementById("f");
+    const upBtn = document.getElementById("up");
+    const statusEl = document.getElementById("st");
+    const logEl = document.getElementById("log");
+    const qInput = document.getElementById("q");
+    const goBtn = document.getElementById("go");
+
+    let topic = null;
+    let busy = false;
+
+    function esc(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function extractError(payload, fallbackStatus) {
+      if (payload && typeof payload.detail === "string" && payload.detail) {
+        return payload.detail;
+      }
+      if (payload && Array.isArray(payload.detail) && payload.detail.length) {
+        return payload.detail
+          .map((item) => {
+            if (item && typeof item.msg === "string") return item.msg;
+            if (typeof item === "string") return item;
+            return JSON.stringify(item);
+          })
+          .join("; ");
+      }
+      if (payload && payload.detail && typeof payload.detail === "object") {
+        return JSON.stringify(payload.detail);
+      }
+      return "Request failed (HTTP " + fallbackStatus + ")";
+    }
+
+    function safeImageUrl(url) {
+      const u = String(url == null ? "" : url);
+      return /^\/static\/images\/[A-Za-z0-9_.-]+$/.test(u) ? u : "";
+    }
+
+    function formatPages(pages) {
+      if (!Array.isArray(pages) || !pages.length) return "?";
+      const sorted = pages.slice().sort((a, b) => a - b);
+      if (sorted.length === 1 || sorted[0] === sorted[sorted.length - 1]) {
+        return String(sorted[0]);
+      }
+      return sorted[0] + "-" + sorted[sorted.length - 1];
+    }
+
+    function formatSources(sources) {
+      if (!Array.isArray(sources) || !sources.length) return "";
+      const seen = new Set();
+      const labels = [];
+      for (const s of sources) {
+        const label = "p." + formatPages(s.pages) + " (" + String(s.section || "?") + ")";
+        if (!seen.has(label)) {
+          seen.add(label);
+          labels.push(label);
+        }
+      }
+      return labels.join(", ");
+    }
+
+    function addBubble(role, html) {
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      div.innerHTML = html;
+      logEl.appendChild(div);
+      logEl.scrollTop = logEl.scrollHeight;
+      return div;
+    }
+
+    async function parseJsonSafe(res) {
+      const raw = await res.text();
+      if (!raw) return null;
+      try {
+        return JSON.parse(raw);
+      } catch (_e) {
+        return null;
+      }
+    }
+
+    upBtn.addEventListener("click", async () => {
+      if (!fileInput.files || !fileInput.files.length) {
+        statusEl.textContent = "Please select a .pdf file first.";
+        statusEl.className = "status err";
+        return;
+      }
+
+      upBtn.disabled = true;
+      statusEl.textContent = "Processing... (embedding chunks, can take a minute)";
+      statusEl.className = "status";
+
+      try {
+        const fd = new FormData();
+        fd.append("file", fileInput.files[0]);
+        const r = await fetch("/upload", { method: "POST", body: fd });
+        const j = await parseJsonSafe(r);
+        if (!r.ok) {
+          statusEl.textContent = extractError(j, r.status);
+          statusEl.className = "status err";
+          return;
+        }
+
+        topic = j.topicId;
+        statusEl.textContent =
+          "Ready: " + j.pages + " pages, " + j.chunks + " chunks (topicId: " + j.topicId + ")";
+        statusEl.className = "status ok";
+        qInput.disabled = false;
+        goBtn.disabled = false;
+        qInput.focus();
+      } catch (err) {
+        statusEl.textContent = err && err.message ? err.message : "Upload failed.";
+        statusEl.className = "status err";
+      } finally {
+        upBtn.disabled = false;
+      }
+    });
+
+    async function ask() {
+      if (busy || !topic) return;
+      const q = qInput.value.trim();
+      if (!q) return;
+
+      busy = true;
+      goBtn.disabled = true;
+      qInput.value = "";
+
+      addBubble("user", esc(q));
+      const botBubble = addBubble("tutor", '<span class="thinking">Thinking...</span>');
+
+      try {
+        const r = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ topicId: topic, question: q }),
+        });
+        const j = await parseJsonSafe(r);
+        if (!r.ok) {
+          botBubble.innerHTML = '<div class="err">' + esc(extractError(j, r.status)) + "</div>";
+          return;
+        }
+
+        let html =
+          '<div class="answer">' + esc(j.answer).replace(/\r?\n/g, "<br>") + "</div>";
+
+        const imgUrl = j.image ? safeImageUrl(j.image.url) : "";
+        if (imgUrl) {
+          const title = esc(j.image.title || "Diagram");
+          html +=
+            '<figure class="diagram"><img src="' +
+            esc(imgUrl) +
+            '" alt="' +
+            title +
+            '"><figcaption>' +
+            title +
+            "</figcaption></figure>";
+        }
+
+        if (Array.isArray(j.sources) && j.sources.length) {
+          const srcText = formatSources(j.sources);
+          if (srcText) {
+            html += '<div class="sources">Sources: ' + esc(srcText) + "</div>";
+          }
+        }
+
+        botBubble.innerHTML = html;
+      } catch (err) {
+        botBubble.innerHTML =
+          '<div class="err">' +
+          esc(err && err.message ? err.message : "Network error while contacting tutor.") +
+          "</div>";
+      } finally {
+        busy = false;
+        goBtn.disabled = false;
+        logEl.scrollTop = logEl.scrollHeight;
+        qInput.focus();
+      }
+    }
+
+    goBtn.addEventListener("click", ask);
+    qInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        ask();
+      }
+    });
+  </script>
+</body>
+</html>

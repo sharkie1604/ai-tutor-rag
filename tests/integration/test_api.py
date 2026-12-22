@@ -188,8 +188,13 @@ def test_chat_error_and_validation_statuses(monkeypatch: pytest.MonkeyPatch) -> 
 def test_images_endpoint_static_assets_and_isolation() -> None:
     client = TestClient(main.app)
 
-    # Root when static/index.html is not built yet -> 404
-    assert client.get("/").status_code == 404
+    # Root serves static/index.html with upload/chat endpoints and XSS esc() helper
+    r_root = client.get("/")
+    assert r_root.status_code == 200
+    assert "text/html" in r_root.headers.get("content-type", "")
+    assert "/upload" in r_root.text
+    assert "/chat" in r_root.text
+    assert "function esc(" in r_root.text
 
     # Two distinct uploads produce distinct topicIds without cross-contamination
     t1 = _upload_sample(
