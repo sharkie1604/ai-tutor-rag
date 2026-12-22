@@ -1,0 +1,27 @@
+# Python / virtual environments / caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# OS / IDE artifacts
+.DS_Store
+Thumbs.db
+
+# Environment files (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# Runtime uploaded topic folders (keep data/images.json and data/.gitkeep tracked)
+data/*/
+
+# Local AI-agent and study files
+AGENTS.md
+MEMORY.md
+NOTES.md
+INTERVIEW.md
+.agent/
+.agents/
+.antigravity/
+*.rules.md
