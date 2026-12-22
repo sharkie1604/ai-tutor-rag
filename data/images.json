@@ -1,0 +1,80 @@
+[
+  {
+    "id": "img_001",
+    "filename": "SchoolBellVibration.png",
+    "title": "School Bell Vibration",
+    "keywords": [
+      "school bell",
+      "vibrating bell",
+      "hammer striking bell",
+      "metal bell vibration",
+      "bell clapper"
+    ],
+    "description": "A hanging brass school bell struck on the side by a wooden-handled hammer, showing back-and-forth mechanical vibration of the metal bell body and concentric ripples representing outward sound waves in air."
+  },
+  {
+    "id": "img_002",
+    "filename": "VibrationOfRubberBand.png",
+    "title": "Vibration of a Stretched Rubber Band",
+    "keywords": [
+      "rubber band",
+      "stretched rubber band",
+      "plucking rubber band",
+      "transverse vibration",
+      "back and forth motion"
+    ],
+    "description": "A stretched rubber band fixed at both ends being plucked by a hand, illustrating rapid back-and-forth transverse oscillations along the band that generate audible sound."
+  },
+  {
+    "id": "img_003",
+    "filename": "VocalCordsDiagram.png",
+    "title": "Human Vocal Cords Diagram",
+    "keywords": [
+      "vocal cords",
+      "human voice",
+      "air from lungs",
+      "vibrating air",
+      "larynx voice box"
+    ],
+    "description": "Anatomical diagram of human vocal cords showing upward airflow labeled AIR FROM LUNGS passing through the narrow slit between two vocal cords, causing VIBRATING AIR oscillations that produce human speech and voice."
+  },
+  {
+    "id": "img_004",
+    "filename": "MusicalInstrumentsVibrationChart.png",
+    "title": "Musical Instruments Vibration Chart",
+    "keywords": [
+      "musical instruments",
+      "sitar vibrating strings",
+      "flute vibrating air",
+      "drum vibrating membrane",
+      "tabla dholak veena guitar shehnai"
+    ],
+    "description": "Three-panel comparison chart showing the vibrating parts of musical instruments: stretched strings on a sitar (similar to guitar and veena), a vibrating air column inside a flute (similar to shehnai), and a stretched vibrating membrane on a drum struck by a stick (similar to tabla and dholak)."
+  },
+  {
+    "id": "img_005",
+    "filename": "CompressionAndRefraction.png",
+    "title": "Compression and Rarefaction",
+    "keywords": [
+      "compression and rarefaction",
+      "tuning fork",
+      "longitudinal wave",
+      "high pressure region",
+      "low pressure region"
+    ],
+    "description": "A vibrating tuning fork whose prongs oscillate back and forth to create alternating high-pressure compressions (C) and low-pressure rarefactions (R) propagating outward as longitudinal sound waves in the direction of wave propagation."
+  },
+  {
+    "id": "img_006",
+    "filename": "ReflectionOfSound.png",
+    "title": "Reflection of Sound",
+    "keywords": [
+      "reflection of sound",
+      "two cardboard tubes",
+      "angle of incidence",
+      "angle of reflection",
+      "echo hard surface"
+    ],
+    "description": "Experimental setup with two angled cardboard tubes pointed at a hard plywood reflecting surface separated by a soft wood screen, with a ticking stopwatch at one tube and an ear listening at the other, showing equal angles of incidence (i) and reflection (r) and how echoes form."
+  }
+]
