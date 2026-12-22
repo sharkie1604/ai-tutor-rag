@@ -44,16 +44,15 @@ def build_image_index(items: list[dict[str, object]]) -> np.ndarray:
     return llm.embed([image_text(i) for i in items])
 
 
-def pick_image(
+def score_images(
     query: str,
     answer_text: str,
     items: list[dict[str, object]],
     img_vecs: np.ndarray,
-    grounded: bool = True,
-) -> dict[str, object] | None:
-    """Select at most one diagram using blended query+answer similarity and keyword bonus."""
-    if not grounded or not items or len(img_vecs) == 0:
-        return None
+) -> np.ndarray:
+    """Compute raw blended cosine + keyword tie-breaker scores for all curated diagrams."""
+    if not items or len(img_vecs) == 0:
+        return np.empty(0, dtype=np.float32)
 
     qv = llm.embed([
         "search_query: " + query,
@@ -68,7 +67,21 @@ def pick_image(
     ql = (query + " " + answer_text).lower()
     for j, it in enumerate(items):
         s[j] += 0.03 * sum(str(k).lower() in ql for k in it["keywords"])  # type: ignore[union-attr]
+    return s.astype(np.float32)
 
+
+def pick_image(
+    query: str,
+    answer_text: str,
+    items: list[dict[str, object]],
+    img_vecs: np.ndarray,
+    grounded: bool = True,
+) -> dict[str, object] | None:
+    """Select at most one diagram using blended query+answer similarity and keyword bonus."""
+    if not grounded or not items or len(img_vecs) == 0:
+        return None
+
+    s = score_images(query, answer_text, items, img_vecs)
     j = int(np.argmax(s))
     if float(s[j]) < C.IMG_MIN_SIM:
         return None
