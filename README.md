@@ -2,6 +2,8 @@
 
 AI Tutor is a 100% local, zero-cloud Retrieval-Augmented Generation (RAG) web application built with FastAPI, PyMuPDF, NumPy, and Ollama. A student uploads a textbook chapter PDF (tested on NCERT Class 9 Science Chapter 11, *Sound*), asks questions in a self-contained browser UI, and receives concise, citation-grounded answers paired with at most one relevant curated diagram—while out-of-scope, borderline physics, and prompt-injection queries are rejected cleanly before calling the LLM.
 
+**Demo Video:** [Watch the 2-minute walkthrough (`docs/demo.mp4`)](docs/demo.mp4)
+
 ---
 
 ## 1. Overview & 10-Minute Local Setup
